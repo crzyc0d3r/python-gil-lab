@@ -1,0 +1,4 @@
+# Standard library only — nothing to install.
+# The demos use: threading, multiprocessing, time, sys, sysconfig, platform,
+# dataclasses, argparse, json, collections, unittest.
+# Python 3.10+ required (3.13t / 3.14t free-threaded builds supported).

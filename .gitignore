@@ -1,0 +1,13 @@
+# Bytecode
+__pycache__/
+*.py[cod]
+
+# Benchmark artifacts
+results/
+*.results.json
+
+# Environments / tooling
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
