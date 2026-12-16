@@ -1,6 +1,8 @@
-# python-gil-lab
+# Python concurrency and the GIL
 
-**See Python's Global Interpreter Lock (GIL) with your own eyes — and see it disappear on a free-threaded build.**
+Measure the effect of Python’s Global Interpreter Lock (GIL) on threaded code and repeat the experiments with a free-threaded interpreter.
+
+[Run the project](#run-it) · [Code map](#code-map)
 
 For years the GIL has been the single biggest bottleneck for multi-threaded Python: it restricts a process to running **one thread of Python bytecode at a time**, so CPU-bound multi-threading performs like single-threading no matter how many cores you have. Since Python 3.13 (experimental, [PEP 703](https://peps.python.org/pep-0703/)) and officially in Python 3.14 ([PEP 779](https://peps.python.org/pep-0779/)), you can run CPython **without** the GIL for the first time.
 
@@ -21,32 +23,19 @@ Everything is offline, dependency-free, and finishes in seconds.
 
 | Path | Responsibility |
 |---|---|
-| `run_demo.py` | CLI entry point. Prints the interpreter report, runs the benchmark suite, prints the results table with speedups, runs both race-condition demos, optionally dumps everything as JSON (`--json`). |
-| `gil_lab/__init__.py` | Package marker and module index. |
-| `gil_lab/workloads.py` | The two workloads: `countdown(n)` (pure-Python CPU-bound loop, the "long function" the GIL serializes) and `simulated_io(seconds)` (a `time.sleep` wait that releases the GIL). Top-level functions so `multiprocessing` spawn can pickle them. |
-| `gil_lab/gil_info.py` | Interpreter introspection: version, free-threaded build detection (`sysconfig` `Py_GIL_DISABLED`), runtime GIL state (`sys._is_gil_enabled()` with a correct fallback for <= 3.12), switch interval, CPU count. |
-| `gil_lab/benchmarks.py` | The five scenarios (`cpu-single`, `cpu-threads`, `cpu-processes`, `io-single`, `io-threads`), timing helpers, and the aligned results table with speedups vs. each baseline. |
-| `gil_lab/race_condition.py` | Thread-safety demos: order-dependent list mutation (`t1` appends, `t2` pops — `[1, 2, 3]` vs `[1, 2, 4]`) and the lost-update counter with and without a `threading.Lock`. |
-| `tests/test_gil_lab.py` | 17 `unittest` tests. All pass on a regular (GIL) CPython; the free-threaded scaling test skips itself unless the GIL is actually disabled. |
-| `requirements.txt` | Empty on purpose — standard library only (kept with a comment). |
-| `.gitignore` | Ignores `__pycache__/` and benchmark artifacts (`results/`). |
+| [`run_demo.py`](run_demo.py) | CLI entry point. Prints the interpreter report, runs the benchmark suite, prints the results table with speedups, runs both race-condition demos, optionally dumps everything as JSON (`--json`). |
+| [`gil_lab/__init__.py`](gil_lab/__init__.py) | Package marker and module index. |
+| [`gil_lab/workloads.py`](gil_lab/workloads.py) | The two workloads: `countdown(n)` (pure-Python CPU-bound loop, the "long function" the GIL serializes) and `simulated_io(seconds)` (a `time.sleep` wait that releases the GIL). Top-level functions so `multiprocessing` spawn can pickle them. |
+| [`gil_lab/gil_info.py`](gil_lab/gil_info.py) | Interpreter introspection: version, free-threaded build detection (`sysconfig` `Py_GIL_DISABLED`), runtime GIL state (`sys._is_gil_enabled()` with a correct fallback for <= 3.12), switch interval, CPU count. |
+| [`gil_lab/benchmarks.py`](gil_lab/benchmarks.py) | The five scenarios (`cpu-single`, `cpu-threads`, `cpu-processes`, `io-single`, `io-threads`), timing helpers, and the aligned results table with speedups vs. each baseline. |
+| [`gil_lab/race_condition.py`](gil_lab/race_condition.py) | Thread-safety demos: order-dependent list mutation (`t1` appends, `t2` pops — `[1, 2, 3]` vs `[1, 2, 4]`) and the lost-update counter with and without a `threading.Lock`. |
+| [`tests/test_gil_lab.py`](tests/test_gil_lab.py) | 17 `unittest` tests. All pass on a regular (GIL) CPython; the free-threaded scaling test skips itself unless the GIL is actually disabled. |
+| [`requirements.txt`](requirements.txt) | Empty on purpose — standard library only (kept with a comment). |
+| [`.gitignore`](.gitignore) | Ignores `__pycache__/` and benchmark artifacts (`results/`). |
 
 ## How the pieces fit
 
-```mermaid
-flowchart TD
-    CLI[run_demo.py] --> INFO[gil_lab/gil_info.py<br/>which interpreter? GIL on?]
-    CLI --> BENCH[gil_lab/benchmarks.py<br/>5 timed scenarios]
-    CLI --> RACE[gil_lab/race_condition.py<br/>order races + lost updates]
-    BENCH --> WORK[gil_lab/workloads.py<br/>countdown / simulated_io]
-    INFO --> OUT[report + results table + interpretation]
-    BENCH --> OUT
-    RACE --> OUT
-    OUT -->|--json| JSON[(results/*.json)]
-    TESTS[tests/test_gil_lab.py] -.verify.-> BENCH
-    TESTS -.verify.-> RACE
-    TESTS -.verify.-> INFO
-```
+![Python concurrency and the GIL · Architecture and data flow](docs/architecture.svg)
 
 ## Run it
 

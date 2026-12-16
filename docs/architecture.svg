@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="718" height="839" viewBox="0 0 718 839" role="img" aria-labelledby="title description">
+  <title id="title">Python concurrency and the GIL · Architecture and data flow</title>
+  <desc id="description">run_demo.py → gil_lab/gil_info.py which interpreter? GIL on?. run_demo.py → gil_lab/benchmarks.py 5 timed scenarios. run_demo.py → gil_lab/race_condition.py order races + lost updates. gil_lab/benchmarks.py 5 timed scenarios → gil_lab/workloads.py countdown / simulated_io. gil_lab/gil_info.py which interpreter? GIL on? → report + results table + interpretation. gil_lab/benchmarks.py 5 timed scenarios → report + results table + interpretation. gil_lab/race_condition.py order races + lost updates → report + results table + interpretation. report + results table + interpretation → results/*.json (--json). tests/test_gil_lab.py → gil_lab/benchmarks.py 5 timed scenarios (verify). tests/test_gil_lab.py → gil_lab/race_condition.py order races + lost updates (verify). tests/test_gil_lab.py → gil_lab/gil_info.py which interpreter? GIL on? (verify).</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-bars" class="glyph"><path d="M7 5v36h36M15 32v-9m11 9V9m11 23V17" stroke-width="4"/></g>
+    <g id="i-code" class="glyph"><path d="M14 12 3 24l11 12m20-24 11 12-11 12M29 6 19 42"/></g>
+    <g id="i-db" class="glyph"><ellipse cx="24" cy="10" rx="17" ry="6"/><path d="M7 10v28c0 8 34 8 34 0V10M7 24c0 8 34 8 34 0"/></g>
+    <g id="i-loop" class="glyph"><path d="M5 20a19 19 0 0 1 35-7l2 4m0-12v12H30m13 11a19 19 0 0 1-35 7l-2-4m0 12V31h12"/></g>
+    <g id="i-scale" class="glyph"><path d="M24 5v36m-10 1h20M6 12h36M10 12 2 29q8 10 16 0Zm28 0-8 17q8 10 16 0ZM2 29h16m12 0h16"/></g>
+    <g id="i-split" class="glyph"><path d="M5 24h9q9 0 11-8t11-7h7l-6-6m6 6-6 6M14 24q9 0 11 8t11 7h7l-6-6m6 6-6 6"/></g>
+  </defs>
+  <rect x="1" y="1" width="716" height="837" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <g class="gray"><path d="M526.62,68.42 C499.27,90.24 463.19,119.03 433.15,143.01" class="edge-bg"/><path d="M526.62,68.42 C499.27,90.24 463.19,119.03 433.15,143.01" class="edge"/><polygon class="arrow" points="435.75,145.54 425.45,149.14 431.26,139.9"/></g>
+    <g class="gray"><path d="M583.98,68.45 C586.68,75.74 589.08,83.51 590.5,91 593.64,107.59 591.94,112.17 590.5,129 580.55,245.82 608.02,292.16 540.5,388.01 529.78,403.23 515.34,416.21 499.83,427.08" class="edge-bg"/><path d="M583.98,68.45 C586.68,75.74 589.08,83.51 590.5,91 593.64,107.59 591.94,112.17 590.5,129 580.55,245.82 608.02,292.16 540.5,388.01 529.78,403.23 515.34,416.21 499.83,427.08" class="edge"/><polygon class="arrow" points="502.25,429.8 491.67,432.46 498.28,423.78"/></g>
+    <g class="gray"><path d="M571.15,68.29 C572.8,108.93 570.32,178.38 540.5,228 521.77,259.19 491.62,284.78 462.18,304.27" class="edge-bg"/><path d="M571.15,68.29 C572.8,108.93 570.32,178.38 540.5,228 521.77,259.19 491.62,284.78 462.18,304.27" class="edge"/><polygon class="arrow" points="464.47,307.09 453.84,309.59 460.59,301.02"/></g>
+    <g class="gray"><path d="M437.02,511.3 C447.56,522.69 459.29,535.37 470.38,547.34" class="edge-bg"/><path d="M437.02,511.3 C447.56,522.69 459.29,535.37 470.38,547.34" class="edge"/><polygon class="arrow" points="472.88,544.74 477.23,554.75 467.59,549.64"/></g>
+    <g class="gray"><path d="M297.18,228.44 C264.44,248.41 229.63,276.31 210.5,312 171.44,384.89 178.08,484.12 187.24,543.64" class="edge-bg"/><path d="M297.18,228.44 C264.44,248.41 229.63,276.31 210.5,312 171.44,384.89 178.08,484.12 187.24,543.64" class="edge"/><polygon class="arrow" points="190.77,542.89 188.89,553.64 183.66,544.06"/></g>
+    <g class="gray"><path d="M339.04,511.47 C318.2,523.77 294.84,537.56 273.18,550.34" class="edge-bg"/><path d="M339.04,511.47 C318.2,523.77 294.84,537.56 273.18,550.34" class="edge"/><polygon class="arrow" points="275.11,553.39 264.4,555.52 271.44,547.18"/></g>
+    <g class="gray"><path d="M305.22,388.39 C286.37,401.12 267.39,416.82 253.5,435.01 229.12,466.93 214.82,510.3 206.78,543.84" class="edge-bg"/><path d="M305.22,388.39 C286.37,401.12 267.39,416.82 253.5,435.01 229.12,466.93 214.82,510.3 206.78,543.84" class="edge"/><polygon class="arrow" points="210.34,544.44 204.57,553.7 203.3,542.86"/></g>
+    <g class="gray"><path d="M197.5,634.29 C197.5,655.17 197.5,681.43 197.5,703.74" class="edge-bg"/><path d="M197.5,634.29 C197.5,655.17 197.5,681.43 197.5,703.74" class="edge"/><polygon class="arrow" points="201.11,703.51 197.5,713.81 193.9,703.51"/></g>
+    <g class="violet"><path d="M105.26,68.13 C80.17,118.48 42.05,216.1 78.5,289 112.97,357.94 185.69,402.37 253.51,430.17" class="edge-bg"/><path d="M105.26,68.13 C80.17,118.48 42.05,216.1 78.5,289 112.97,357.94 185.69,402.37 253.51,430.17" class="edge dash"/><polygon class="arrow" points="254.65,426.74 262.89,433.89 251.99,433.44"/></g>
+    <g class="violet"><path d="M116.71,68.16 C110.2,109.29 105.52,179.87 137.5,228 160.37,262.43 196.19,287.56 233.15,305.68" class="edge-bg"/><path d="M116.71,68.16 C110.2,109.29 105.52,179.87 137.5,228 160.37,262.43 196.19,287.56 233.15,305.68" class="edge dash"/><polygon class="arrow" points="234.35,302.26 242.15,309.89 231.3,308.79"/></g>
+    <g class="violet"><path d="M178.18,68.42 C214.52,90.62 262.66,120.04 302.29,144.26" class="edge-bg"/><path d="M178.18,68.42 C214.52,90.62 262.66,120.04 302.29,144.26" class="edge dash"/><polygon class="arrow" points="304.03,141.1 310.94,149.55 300.27,147.25"/></g>
+    <g class="ink"><rect class="node" x="473.5" y="0" width="190" height="68" rx="14"/><circle class="well" cx="504.5" cy="34" r="20"/><use xlink:href="#i-code" transform="translate(491.3,20.8) scale(.55)"/><text x="589.5" y="40" class="main">run_demo.py</text></g>
+    <g class="amber"><rect class="node" x="223.5" y="152" width="304" height="76" rx="14"/><circle class="well" cx="254.5" cy="190" r="20"/><use xlink:href="#i-split" transform="translate(241.3,176.8) scale(.55)"/><text x="396.5" y="184.5" class="main">gil_lab/gil_info.py</text><text x="396.5" y="207.5" class="sub">which interpreter? GIL on?</text></g>
+    <g class="violet"><rect class="node" x="267" y="435.01" width="271" height="76" rx="14"/><circle class="well" cx="298" cy="473.01" r="20"/><use xlink:href="#i-scale" transform="translate(284.8,459.81) scale(.55)"/><text x="423.5" y="467.51" class="main">gil_lab/benchmarks.py</text><text x="423.5" y="490.51" class="sub">5 timed scenarios</text></g>
+    <g class="violet"><rect class="node" x="224" y="312.01" width="303" height="76" rx="14"/><circle class="well" cx="255" cy="350.01" r="20"/><use xlink:href="#i-loop" transform="translate(241.8,336.81) scale(.55)"/><text x="396.5" y="344.51" class="main">gil_lab/race_condition.py</text><text x="396.5" y="367.51" class="sub">order races + lost updates</text></g>
+    <g class="blue"><rect class="node" x="363" y="558.01" width="303" height="76" rx="14"/><circle class="well" cx="394" cy="596.01" r="20"/><use xlink:href="#i-code" transform="translate(380.8,582.81) scale(.55)"/><text x="535.5" y="590.51" class="main">gil_lab/workloads.py</text><text x="535.5" y="613.51" class="sub">countdown / simulated_io</text></g>
+    <g class="green"><rect class="node" x="58.5" y="558.01" width="278" height="76" rx="14"/><circle class="well" cx="89.5" cy="596.01" r="20"/><use xlink:href="#i-bars" transform="translate(76.3,582.81) scale(.55)"/><text x="218.5" y="590.51" class="main">report + results table +</text><text x="218.5" y="613.51" class="main">interpretation</text></g>
+    <g class="green"><rect class="node" x="102.5" y="718.01" width="190" height="68" rx="14"/><circle class="well" cx="133.5" cy="752.01" r="20"/><use xlink:href="#i-db" transform="translate(120.3,738.81) scale(.55)"/><text x="218.5" y="758.01" class="main">results/*.json</text></g>
+    <g class="ink"><rect class="node" x="0" y="0" width="247" height="68" rx="14"/><circle class="well" cx="31" cy="34" r="20"/><use xlink:href="#i-code" transform="translate(17.8,20.8) scale(.55)"/><text x="144.5" y="40" class="main">tests/test_gil_lab.py</text></g>
+    <g class="gray"><rect class="pill" x="201.5" y="661.01" width="68" height="30" rx="10"/><text x="235.5" y="681.61" class="badge">--json</text></g>
+    <g class="violet"><rect class="pill" x="82.5" y="255" width="65" height="30" rx="10"/><text x="115" y="275.6" class="badge">verify</text></g>
+    <g class="violet"><rect class="pill" x="141.5" y="175" width="65" height="30" rx="10"/><text x="174" y="195.6" class="badge">verify</text></g>
+    <g class="violet"><rect class="pill" x="276.07" y="95" width="65" height="30" rx="10"/><text x="308.57" y="115.6" class="badge">verify</text></g>
+  </g>
+</svg>
